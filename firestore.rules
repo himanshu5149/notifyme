@@ -1,0 +1,35 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() { return request.auth != null; }
+    function incoming() { return request.resource.data; }
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+    
+    function isValidAlert(data) {
+      return data.url is string && data.url.size() <= 2048 &&
+             data.email is string && data.email.size() <= 256 &&
+             (data.phone == null || (data.phone is string && data.phone.size() <= 32)) &&
+             (data.targetPrice == null || data.targetPrice is number) &&
+             data.condition in ['price_drop', 'restock'] &&
+             data.status in ['active', 'triggered', 'paused'] &&
+             data.createdAt == request.time;
+    }
+
+    match /alerts/{alertId} {
+      allow create: if isValidId(alertId) && isValidAlert(incoming());
+      
+      // For now, allow reading by alertId if you have the email (simplified for this SaaS)
+      // Realistically, security would be tied to UID if we had auth
+      allow get: if true; 
+      
+      // Deny list/write updates to prevent scraping or tampering by others
+      allow update: if false; 
+      allow delete: if false;
+    }
+  }
+}

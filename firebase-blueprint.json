@@ -1,0 +1,26 @@
+{
+  "entities": {
+    "Alert": {
+      "title": "Alert",
+      "description": "A price drop or restock alert set by a user",
+      "type": "object",
+      "properties": {
+        "url": { "type": "string", "format": "uri", "description": "Product URL" },
+        "email": { "type": "string", "format": "email", "description": "User email for notification" },
+        "phone": { "type": "string", "description": "User phone for SMS" },
+        "targetPrice": { "type": "number", "description": "Threshold price for alert" },
+        "condition": { "type": "string", "enum": ["price_drop", "restock"], "description": "Alert type" },
+        "status": { "type": "string", "enum": ["active", "triggered", "paused"], "description": "Current status" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["url", "email", "condition", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "alerts/{alertId}": {
+      "schema": "Alert",
+      "description": "Collection of all product alerts"
+    }
+  }
+}
